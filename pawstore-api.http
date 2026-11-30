@@ -1,0 +1,268 @@
+# Peticiones de ejemplo para la extensión "REST Client" de VS Code.
+# Hacé clic en "Send Request" sobre cada una. Probalas en orden.
+
+@base = http://localhost:4000/api
+
+### 1. La API está viva
+GET {{base}}/salud
+
+### 2. Registrar un cliente
+# @name registro
+POST {{base}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Gonzalo Prueba",
+  "email": "gonzalo@prueba.com",
+  "password": "Clave1234"
+}
+
+### 3. Iniciar sesión
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "gonzalo@prueba.com",
+  "password": "Clave1234"
+}
+
+### 4. Ver mi usuario (usa el token de la petición 3)
+@token = {{login.response.body.token}}
+
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Editar mi nombre
+PUT {{base}}/usuarios/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Gonzalo Nuevo",
+  "direccion": "Av. Belgrano 123, Catamarca"
+}
+
+### 6. Listar usuarios (solo admin: con un cliente debe dar 403)
+GET {{base}}/usuarios
+Authorization: Bearer {{token}}
+
+### 7. Error de validación (debe dar 400 con detalle)
+POST {{base}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "A",
+  "email": "esto-no-es-un-email",
+  "password": "123"
+}
+
+### ============ PARTE 2: CATÁLOGO ============
+
+### 8. Listar categorías (público)
+GET {{base}}/categorias
+
+### 9. Listar productos (público): primera página
+GET {{base}}/productos
+
+### 10. Búsqueda + filtros + orden + paginado
+GET {{base}}/productos?q=alimento&precioMax=50000&tamano=pequeño&etapa=cachorro&orden=precio_asc&page=1&limit=5
+
+### 11. Filtro inválido (debe dar 400)
+GET {{base}}/productos?page=0&tamano=enorme
+
+### 12. Iniciar sesión como ADMIN (cambiá el email y la contraseña por los de tu .env)
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "TU_ADMIN_EMAIL",
+  "password": "TU_ADMIN_PASSWORD"
+}
+
+### 13. Crear una categoría (solo admin)
+@tokenAdmin = {{loginAdmin.response.body.token}}
+
+# @name nuevaCategoria
+POST {{base}}/categorias
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Accesorios",
+  "descripcion": "Collares, chapitas y más"
+}
+
+### 14. Crear un producto (solo admin)
+@categoriaId = {{nuevaCategoria.response.body.categoria._id}}
+
+# @name nuevoProducto
+POST {{base}}/productos
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nombre": "Collar Reflectante Mediano",
+  "marca": "Rumbo",
+  "precio": 6500,
+  "stock": 20,
+  "tamanos": ["mediano"],
+  "etapas": [],
+  "categoria": "{{categoriaId}}"
+}
+
+### 15. Ver el detalle (cada visita suma una vista)
+@productoId = {{nuevoProducto.response.body.producto._id}}
+
+GET {{base}}/productos/{{productoId}}
+
+### 16. Reponer stock (solo admin)
+PUT {{base}}/productos/{{productoId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "stock": 50
+}
+
+### 17. Un cliente intentando crear un producto (con el token del cliente, debe dar 403)
+POST {{base}}/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Intento",
+  "precio": 100,
+  "categoria": "{{categoriaId}}"
+}
+
+### 18. Desactivar el producto (solo admin; no lo borra)
+DELETE {{base}}/productos/{{productoId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### ============ PARTE 3: PERFILES, LISTA DE DESEOS Y RAZAS ============
+# Usa el token de CLIENTE de la petición 3 (variable "token").
+
+### 19. Crear el perfil de un perro
+# @name nuevoPerfil
+POST {{base}}/perfiles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Luna",
+  "raza": "Mestizo",
+  "tamano": "pequeño",
+  "etapa": "cachorro",
+  "peso": 4
+}
+
+### 20. Mis perros
+GET {{base}}/perfiles
+Authorization: Bearer {{token}}
+
+### 21. Buscar razas en TheDogAPI (necesita DOG_API_KEY en el .env; sin clave da 503)
+GET {{base}}/razas?q=beagle
+Authorization: Bearer {{token}}
+
+### 22. Catálogo solo con lo compatible con Luna
+@perfilId = {{nuevoPerfil.response.body.perfil._id}}
+
+GET {{base}}/productos?compatibleCon={{perfilId}}
+Authorization: Bearer {{token}}
+
+### 23. Agregar un producto a la lista de Luna (cambiá el id por uno de GET /productos)
+POST {{base}}/perfiles/{{perfilId}}/lista
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productoId": "PEGAR_ID_DE_UN_PRODUCTO"
+}
+
+### 24. Probar la regla: intentá agregar "Hueso de Nylon Resistente" (es para adultos medianos y grandes) -> debe dar 400
+POST {{base}}/perfiles/{{perfilId}}/lista
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productoId": "PEGAR_ID_DEL_HUESO"
+}
+
+### 25. Ver la lista de Luna
+GET {{base}}/perfiles/{{perfilId}}/lista
+Authorization: Bearer {{token}}
+
+### ============ PARTE 4: PEDIDOS ============
+# Necesitás: el token de un CLIENTE (variable "token"), el id de un perro (perfilId de la petición 19)
+# y el id de un producto compatible con ese perro.
+
+### 26. Crear un pedido en efectivo
+# @name pedido
+POST {{base}}/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": "PEGAR_ID_DE_UN_PRODUCTO", "perfilId": "{{perfilId}}", "cantidad": 2 }
+  ],
+  "direccionEnvio": "Av. Belgrano 123, Catamarca",
+  "metodoPago": "efectivo"
+}
+
+### 27. Pagar con tarjeta de prueba (terminada en 4242 se aprueba; en 0000 se rechaza con 402)
+POST {{base}}/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": "PEGAR_ID_DE_UN_PRODUCTO", "perfilId": "{{perfilId}}", "cantidad": 1 }
+  ],
+  "direccionEnvio": "Av. Belgrano 123, Catamarca",
+  "metodoPago": "tarjeta",
+  "ultimosDigitos": "4242"
+}
+
+### 28. Probar la regla: un producto NO compatible con el perro (debe dar 400 con el motivo)
+POST {{base}}/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    { "productoId": "PEGAR_ID_DEL_HUESO", "perfilId": "{{perfilId}}", "cantidad": 1 }
+  ],
+  "direccionEnvio": "Av. Belgrano 123, Catamarca",
+  "metodoPago": "efectivo"
+}
+
+### 29. Mis pedidos
+GET {{base}}/pedidos/mios
+Authorization: Bearer {{token}}
+
+### 30. Todos los pedidos (solo admin: usá el token del admin)
+GET {{base}}/pedidos?estado=pendiente
+Authorization: Bearer {{tokenAdmin}}
+
+### 31. Cambiar el estado de un pedido (solo admin)
+@pedidoId = {{pedido.response.body.pedido._id}}
+
+PATCH {{base}}/pedidos/{{pedidoId}}/estado
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "estado": "preparando"
+}
+
+### 32. Confirmar el pago de una transferencia o del efectivo (solo admin)
+PATCH {{base}}/pedidos/{{pedidoId}}/pago
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "estadoPago": "pagado"
+}
