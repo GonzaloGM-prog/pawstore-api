@@ -6,6 +6,7 @@ import {
   listarPedidos,
   cambiarEstado,
   confirmarPago,
+  cancelarMiPedido,
 } from "../controllers/pedidoController.js";
 import { proteger } from "../middlewares/proteger.js";
 import { soloAdmin } from "../middlewares/roles.js";
@@ -26,6 +27,7 @@ router.post("/", validar(crearPedidoSchema), crearPedido);
 router.get("/mios", misPedidos); // va antes de "/:id" para que "mios" no se confunda con un id
 router.get("/", soloAdmin, validar(filtrosPedidoSchema, "query"), listarPedidos);
 router.get("/:id", obtenerPedido);
+router.patch("/:id/cancelar", cancelarMiPedido); // el dueño cancela su pedido (el control de dueño está en el controlador)
 
 // Solo admin
 router.patch("/:id/estado", soloAdmin, validar(cambiarEstadoSchema), cambiarEstado);

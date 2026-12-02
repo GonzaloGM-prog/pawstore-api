@@ -183,6 +183,24 @@ export const cambiarEstado = asyncHandler(async (req, res) => {
   res.json({ pedido });
 });
 
+// PATCH /api/pedidos/:id/cancelar  (token, solo el dueño)
+// El cliente puede cancelar su propio pedido mientras esté "pendiente" o "preparando" (misma tabla TRANSICIONES).
+// Al cancelar, el stock vuelve al producto. Si ya se había pagado con tarjeta, el reembolso sería parte de una pasarela real.
+export const cancelarMiPedido = asyncHandler(async (req, res) => {
+  const pedido = await Pedido.findById(req.params.id);
+  if (!pedido) throw new ErrorApp("El pedido no existe.", 404);
+  if (!pedido.usuario.equals(req.usuario._id)) throw new ErrorApp("Ese pedido no te pertenece.", 403);
+
+  if (!TRANSICIONES[pedido.estado].includes("cancelado")) {
+    throw new ErrorApp(`Un pedido "${pedido.estado}" ya no se puede cancelar.`, 409);
+  }
+
+  await devolverStock(pedido.items.map((item) => [item.producto, item.cantidad]));
+  pedido.estado = "cancelado";
+  await pedido.save();
+  res.json({ mensaje: "Pedido cancelado. El stock fue devuelto.", pedido });
+});
+
 // PATCH /api/pedidos/:id/pago  (admin): confirma que llegó el efectivo o la transferencia
 export const confirmarPago = asyncHandler(async (req, res) => {
   const pedido = await Pedido.findById(req.params.id);

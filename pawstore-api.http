@@ -266,3 +266,8 @@ Content-Type: application/json
 {
   "estadoPago": "pagado"
 }
+
+
+### 33. El cliente cancela su propio pedido (token del cliente dueño; solo si está pendiente o preparando)
+PATCH {{base}}/pedidos/{{pedidoId}}/cancelar
+Authorization: Bearer {{token}}

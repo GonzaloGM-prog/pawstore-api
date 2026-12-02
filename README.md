@@ -3,7 +3,7 @@
 API REST de **PawStore**, una tienda online de productos para perros. Partes hechas: **1 (backend base)**: conexión a MongoDB, usuarios, registro y login con JWT, roles y manejo de errores. **2 (catálogo)**: categorías y productos con filtros, búsqueda y paginado. **3 (perfiles)**: perros, lista de deseos con regla de compatibilidad y buscador de razas (TheDogAPI). **4 (pedidos)**: compra con stock, precios y compatibilidad validados en el servidor, y pago simulado.
 
 **Frontend:** [COMPLETAR: link al repositorio pawstore-web]  
-**API desplegada:** https://pawstore-api.onrender.com/api 
+**API desplegada:** https://pawstore-api.onrender.com/api (comprobar: https://pawstore-api.onrender.com/api/salud)
 
 ## Tecnologías
 
@@ -12,18 +12,18 @@ Node.js · Express 4 · MongoDB Atlas · Mongoose · JWT (jsonwebtoken) · bcryp
 ## Requisitos
 
 - Node.js 18.18 o superior
-- Una base de datos gratuita en MongoDB Atlas 
+- Una base de datos gratuita en MongoDB Atlas (ver más abajo)
 
 ## Instalación y ejecución
 
 ```bash
-pnpm install
+npm install
 cp .env.example .env     # en Windows: copy .env.example .env
 # completar el .env (ver siguiente sección)
-pnpm run dev              # servidor con recarga automática
+npm run dev              # servidor con recarga automática
 ```
 
-La API queda en `http://localhost:4000/api`.
+La API queda en `http://localhost:4000/api`. Para comprobar que anda: `http://localhost:4000/api/salud`.
 
 ### Variables de entorno (`.env`)
 
@@ -39,7 +39,7 @@ El `.env` **no se sube a GitHub**: contiene la conexión a la base y la clave de
 | `DOG_API_KEY` | Opcional: clave gratuita de [TheDogAPI](https://thedogapi.com) para el buscador de razas. Sin clave, todo funciona y `/api/razas` responde 503 |
 | `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Datos del primer administrador (solo para `seed:admin`) |
 
-### Configurar MongoDB Atlas 
+### Configurar MongoDB Atlas (una sola vez)
 
 1. Crear una cuenta en [mongodb.com/atlas](https://www.mongodb.com/atlas) y un cluster gratuito.
 2. **Database Access:** crear un usuario de base de datos con contraseña (no uses el de tu cuenta de Atlas). Evitá símbolos raros en la contraseña.
@@ -55,7 +55,7 @@ mongodb+srv://USUARIO:CONTRASEÑA@cluster0.xxxxx.mongodb.net/pawstore?retryWrite
 El registro público siempre crea **clientes**. Para tener un admin, completá `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el `.env` y ejecutá:
 
 ```bash
-pnpm run seed:admin
+npm run seed:admin
 ```
 
 ### Cargar el catálogo de ejemplo
@@ -63,20 +63,20 @@ pnpm run seed:admin
 Para tener categorías y productos de prueba (5 categorías, 20 productos con marcas ficticias):
 
 ```bash
-pnpm run seed:catalogo
+npm run seed:catalogo
 ```
 
 Se puede ejecutar más de una vez: actualiza lo que ya existe y no duplica.
 
 ## Probar que todo funciona
 
-Con el servidor corriendo (`pnpm run dev`), en otra terminal:
+Con el servidor corriendo (`npm run dev`), en otra terminal:
 
 ```bash
-pnpm run probar
+npm run probar
 ```
 
-Recorre registro, login, token, roles y errores, y muestra ✅ o ❌ en cada caso.
+Recorre registro, login, token, roles y errores, y muestra ✅ o ❌ en cada caso. Si usás la extensión **REST Client** de VS Code, también podés abrir `pawstore-api.http` y enviar las peticiones una por una.
 
 ## Endpoints de esta parte
 
@@ -109,6 +109,7 @@ Recorre registro, login, token, roles y errores, y muestra ✅ o ❌ en cada cas
 | `GET /api/pedidos/mios` | Token | Los pedidos del usuario |
 | `GET /api/pedidos/:id` | Token + dueño o admin | Detalle de un pedido (403 si es de otra persona) |
 | `GET /api/pedidos` | Admin | Todos los pedidos, con `?estado=` y paginado |
+| `PATCH /api/pedidos/:id/cancelar` | Token + dueño | El cliente cancela su pedido si está pendiente o preparando (el stock vuelve) |
 | `PATCH /api/pedidos/:id/estado` | Admin | Cambia el estado (solo transiciones permitidas; al cancelar, el stock vuelve) |
 | `PATCH /api/pedidos/:id/pago` | Admin | Confirma que llegó el efectivo o la transferencia |
 
