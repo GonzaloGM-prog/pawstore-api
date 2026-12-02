@@ -16,8 +16,10 @@ const categorias = [
   { nombre: "Camas", descripcion: "Descanso cómodo para cada tamaño" },
 ];
 
-// imagen: fotos de ejemplo (picsum.photos). Más adelante se reemplazan por fotos reales de cada producto.
-const foto = (clave) => `https://picsum.photos/seed/pawstore-${clave}/600/600`;
+// imagen: cada producto tiene su ilustración en el frontend (carpeta public/productos/ de pawstore-web).
+// Se guarda solo la ruta (ej: /productos/cepillo-quitapelos.svg) y el navegador la busca en el sitio del frontend.
+// Para usar una foto real: poné el archivo en esa carpeta y cambiá la imagen del producto desde el panel de admin.
+const foto = (clave) => `/productos/${clave}.svg`;
 
 const productos = [
   // Alimento

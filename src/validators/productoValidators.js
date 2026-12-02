@@ -25,7 +25,11 @@ const base = z.object({
     .max(1000000, "El stock es demasiado alto")
     .optional(),
   imagen: z
-    .union([z.string().trim().url("La imagen debe ser una URL válida").max(500), z.literal("")])
+    .union([
+      z.string().trim().url("La imagen debe ser una URL válida (o una ruta que empiece con /)").max(500),
+      z.string().trim().regex(/^\/[\w\-./]+$/, "La ruta de la imagen no es válida").max(200), // ruta del frontend: /productos/archivo.jpg
+      z.literal(""),
+    ])
     .optional(),
   tamanos: z.array(z.enum(TAMANOS, { errorMap: () => ({ message: `Tamaño inválido. Opciones: ${TAMANOS.join(", ")}` }) })).transform(sinRepetidos).optional(),
   etapas: z.array(z.enum(ETAPAS, { errorMap: () => ({ message: `Etapa inválida. Opciones: ${ETAPAS.join(", ")}` }) })).transform(sinRepetidos).optional(),
