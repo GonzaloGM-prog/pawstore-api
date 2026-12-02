@@ -3,7 +3,7 @@
 API REST de **PawStore**, una tienda online de productos para perros. Partes hechas: **1 (backend base)**: conexión a MongoDB, usuarios, registro y login con JWT, roles y manejo de errores. **2 (catálogo)**: categorías y productos con filtros, búsqueda y paginado. **3 (perfiles)**: perros, lista de deseos con regla de compatibilidad y buscador de razas (TheDogAPI). **4 (pedidos)**: compra con stock, precios y compatibilidad validados en el servidor, y pago simulado.
 
 **Frontend:** [COMPLETAR: link al repositorio pawstore-web]  
-**API desplegada:** [COMPLETAR: link de Render]
+**API desplegada:** https://pawstore-api.onrender.com/api 
 
 ## Tecnologías
 
@@ -12,18 +12,18 @@ Node.js · Express 4 · MongoDB Atlas · Mongoose · JWT (jsonwebtoken) · bcryp
 ## Requisitos
 
 - Node.js 18.18 o superior
-- Una base de datos gratuita en MongoDB Atlas (ver más abajo)
+- Una base de datos gratuita en MongoDB Atlas 
 
 ## Instalación y ejecución
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env     # en Windows: copy .env.example .env
 # completar el .env (ver siguiente sección)
-npm run dev              # servidor con recarga automática
+pnpm run dev              # servidor con recarga automática
 ```
 
-La API queda en `http://localhost:4000/api`. Para comprobar que anda: `http://localhost:4000/api/salud`.
+La API queda en `http://localhost:4000/api`.
 
 ### Variables de entorno (`.env`)
 
@@ -39,7 +39,7 @@ El `.env` **no se sube a GitHub**: contiene la conexión a la base y la clave de
 | `DOG_API_KEY` | Opcional: clave gratuita de [TheDogAPI](https://thedogapi.com) para el buscador de razas. Sin clave, todo funciona y `/api/razas` responde 503 |
 | `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Datos del primer administrador (solo para `seed:admin`) |
 
-### Configurar MongoDB Atlas (una sola vez)
+### Configurar MongoDB Atlas 
 
 1. Crear una cuenta en [mongodb.com/atlas](https://www.mongodb.com/atlas) y un cluster gratuito.
 2. **Database Access:** crear un usuario de base de datos con contraseña (no uses el de tu cuenta de Atlas). Evitá símbolos raros en la contraseña.
@@ -55,7 +55,7 @@ mongodb+srv://USUARIO:CONTRASEÑA@cluster0.xxxxx.mongodb.net/pawstore?retryWrite
 El registro público siempre crea **clientes**. Para tener un admin, completá `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el `.env` y ejecutá:
 
 ```bash
-npm run seed:admin
+pnpm run seed:admin
 ```
 
 ### Cargar el catálogo de ejemplo
@@ -63,20 +63,20 @@ npm run seed:admin
 Para tener categorías y productos de prueba (5 categorías, 20 productos con marcas ficticias):
 
 ```bash
-npm run seed:catalogo
+pnpm run seed:catalogo
 ```
 
 Se puede ejecutar más de una vez: actualiza lo que ya existe y no duplica.
 
 ## Probar que todo funciona
 
-Con el servidor corriendo (`npm run dev`), en otra terminal:
+Con el servidor corriendo (`pnpm run dev`), en otra terminal:
 
 ```bash
-npm run probar
+pnpm run probar
 ```
 
-Recorre registro, login, token, roles y errores, y muestra ✅ o ❌ en cada caso. Si usás la extensión **REST Client** de VS Code, también podés abrir `pawstore-api.http` y enviar las peticiones una por una.
+Recorre registro, login, token, roles y errores, y muestra ✅ o ❌ en cada caso.
 
 ## Endpoints de esta parte
 
@@ -206,6 +206,14 @@ src/
 - Los permisos se verifican en el servidor, no solo ocultando botones en el frontend.
 - El `.env` y `node_modules` están en `.gitignore`.
 
+## Despliegue
+
+- **Base de datos:** MongoDB Atlas (con acceso permitido desde cualquier IP; la seguridad la dan el usuario y la contraseña de la base).
+- **API:** Render, servicio web conectado a este repositorio. Build: `npm install`. Start: `npm start`.
+- **Variables de entorno en Render:** `MONGODB_URI`, `JWT_SECRET` (distinta de la local), `JWT_EXPIRES_IN`, `NODE_ENV=production`, `CORS_ORIGIN` (direcciones del frontend separadas por coma) y `DOG_API_KEY`. Render asigna `PORT` solo.
+- El plan gratuito de Render duerme el servicio tras un rato sin uso: la primera petición puede tardar hasta un minuto.
+- Para probar la API desplegada: `npm run probar -- https://pawstore-api.onrender.com/api`
+
 ## Próximas partes
 
-Despliegue mínimo de la API (Render + Atlas) y después el frontend en React.
+Frontend en React (repositorio aparte) y publicación en Netlify.
