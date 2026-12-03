@@ -271,3 +271,15 @@ Content-Type: application/json
 ### 33. El cliente cancela su propio pedido (token del cliente dueño; solo si está pendiente o preparando)
 PATCH {{base}}/pedidos/{{pedidoId}}/cancelar
 Authorization: Bearer {{token}}
+
+
+### 34. Pedido con RETIRO en el local (no lleva dirección)
+POST {{base}}/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [{ "productoId": "{{productoId}}", "perfilId": "{{perfilId}}", "cantidad": 1 }],
+  "tipoEntrega": "retiro",
+  "metodoPago": "efectivo"
+}

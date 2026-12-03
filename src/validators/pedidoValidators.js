@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ESTADOS, METODOS_PAGO } from "../models/Pedido.js";
+import { ESTADOS, METODOS_PAGO, TIPOS_ENTREGA } from "../models/Pedido.js";
 
 const idMongo = z.string().regex(/^[0-9a-fA-F]{24}$/, "El identificador no es válido");
 
@@ -20,16 +20,21 @@ export const crearPedidoSchema = z
       .array(itemSchema, { required_error: "El pedido necesita productos" })
       .min(1, "El pedido necesita al menos un producto")
       .max(20, "Un pedido puede tener hasta 20 productos"),
-    direccionEnvio: z
-      .string({ required_error: "La dirección de envío es obligatoria" })
-      .trim()
-      .min(5, "La dirección debe tener al menos 5 caracteres")
-      .max(150, "La dirección puede tener hasta 150 caracteres"),
+    // "envio" (por defecto) o "retiro" en el local
+    tipoEntrega: z
+      .enum(TIPOS_ENTREGA, { errorMap: () => ({ message: `La entrega debe ser: ${TIPOS_ENTREGA.join(", ")}` }) })
+      .default("envio"),
+    // Solo es obligatoria si la entrega es con envío (ver el refine de abajo)
+    direccionEnvio: z.string().trim().max(150, "La dirección puede tener hasta 150 caracteres").optional(),
     metodoPago: z.enum(METODOS_PAGO, {
       errorMap: () => ({ message: `El método de pago es obligatorio y debe ser: ${METODOS_PAGO.join(", ")}` }),
     }),
     // Solo para la simulación de tarjeta: últimos 4 dígitos
     ultimosDigitos: z.string().regex(/^\d{4}$/, "Enviá solo los últimos 4 dígitos de la tarjeta").optional(),
+  })
+  .refine((datos) => datos.tipoEntrega !== "envio" || (datos.direccionEnvio && datos.direccionEnvio.length >= 5), {
+    message: "La dirección de envío es obligatoria (mínimo 5 caracteres)",
+    path: ["direccionEnvio"],
   })
   .refine((datos) => datos.metodoPago !== "tarjeta" || datos.ultimosDigitos, {
     message: "Para pagar con tarjeta enviá los últimos 4 dígitos (es una simulación)",

@@ -120,10 +120,13 @@ El cliente manda **solo ids y cantidades**; nunca precios ni totales:
 ```json
 {
   "items": [{ "productoId": "...", "perfilId": "...", "cantidad": 2 }],
+  "tipoEntrega": "envio",
   "direccionEnvio": "Av. Belgrano 123, Catamarca",
   "metodoPago": "efectivo"
 }
 ```
+
+**Entrega:** `tipoEntrega` puede ser `envio` (por defecto; exige `direccionEnvio`) o `retiro` (retiro en el local: no lleva dirección y el pedido guarda la sucursal de ejemplo en `lugarRetiro`). En un pedido con retiro, el estado `enviado` se muestra en el frontend como "listo para retirar".
 
 El servidor: exige sesión, busca cada producto y perro en la base, **rechaza el pedido entero** si algún producto no es compatible con su perro (400) o si no alcanza el stock (409), calcula el total con los precios reales, descuenta el stock y guarda una **copia del nombre y del precio** de cada producto (los cambios futuros no alteran compras viejas).
 

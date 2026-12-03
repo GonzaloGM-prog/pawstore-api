@@ -3,6 +3,10 @@ import mongoose from "mongoose";
 export const ESTADOS = ["pendiente", "preparando", "enviado", "entregado", "cancelado"];
 export const METODOS_PAGO = ["efectivo", "transferencia", "tarjeta"];
 export const ESTADOS_PAGO = ["pendiente", "pagado"];
+export const TIPOS_ENTREGA = ["envio", "retiro"];
+
+// Sucursal de ejemplo para los pedidos con retiro en el local (dato ficticio, como el alias de la transferencia)
+export const SUCURSAL_RETIRO = "Local PawStore · Av. Belgrano 123, Catamarca (dirección de ejemplo)";
 
 // A qué estados puede pasar un pedido desde cada estado. "entregado" y "cancelado" son finales.
 export const TRANSICIONES = {
@@ -36,7 +40,18 @@ const pedidoSchema = new mongoose.Schema(
       validate: { validator: (items) => items.length > 0, message: "El pedido necesita al menos un producto" },
     },
     total: { type: Number, required: true, min: 0 },
-    direccionEnvio: { type: String, required: true, trim: true, maxlength: 150 },
+    // Envío a domicilio o retiro en el local. Los pedidos viejos (sin este dato) se toman como "envio".
+    tipoEntrega: { type: String, enum: TIPOS_ENTREGA, default: "envio" },
+    // La dirección solo es obligatoria si el pedido es con envío
+    direccionEnvio: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: "",
+      required: [function () { return this.tipoEntrega === "envio"; }, "La dirección de envío es obligatoria"],
+    },
+    // Si el pedido es con retiro, se guarda dónde retirarlo
+    lugarRetiro: { type: String, trim: true, default: "" },
     metodoPago: { type: String, enum: METODOS_PAGO, required: true },
     estadoPago: { type: String, enum: ESTADOS_PAGO, default: "pendiente" },
     estado: { type: String, enum: ESTADOS, default: "pendiente" },

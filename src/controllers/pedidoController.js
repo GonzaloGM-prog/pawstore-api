@@ -1,4 +1,4 @@
-import Pedido, { TRANSICIONES } from "../models/Pedido.js";
+import Pedido, { TRANSICIONES, SUCURSAL_RETIRO } from "../models/Pedido.js";
 import Producto from "../models/Producto.js";
 import { ErrorApp } from "../utils/ErrorApp.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -62,7 +62,7 @@ async function devolverStock(pares) {
 // El cliente manda solo ids y cantidades. El servidor busca los precios, calcula el total,
 // aplica la regla de compatibilidad, controla el stock y recién entonces crea el pedido.
 export const crearPedido = asyncHandler(async (req, res) => {
-  const { items, direccionEnvio, metodoPago, ultimosDigitos } = req.body;
+  const { items, tipoEntrega, direccionEnvio, metodoPago, ultimosDigitos } = req.body;
 
   const productos = await cargarProductos(items);
   const perfiles = await cargarPerfiles(items, req.usuario);
@@ -115,7 +115,10 @@ export const crearPedido = asyncHandler(async (req, res) => {
       usuario: req.usuario._id,
       items: lineas,
       total,
-      direccionEnvio,
+      tipoEntrega,
+      // Con envío se guarda la dirección; con retiro, la sucursal donde retirarlo
+      direccionEnvio: tipoEntrega === "envio" ? direccionEnvio : "",
+      lugarRetiro: tipoEntrega === "retiro" ? SUCURSAL_RETIRO : "",
       metodoPago,
       estadoPago,
     });
