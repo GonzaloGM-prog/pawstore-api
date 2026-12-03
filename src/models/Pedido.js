@@ -5,8 +5,8 @@ export const METODOS_PAGO = ["efectivo", "transferencia", "tarjeta"];
 export const ESTADOS_PAGO = ["pendiente", "pagado"];
 export const TIPOS_ENTREGA = ["envio", "retiro"];
 
-// Sucursal de ejemplo para los pedidos con retiro en el local (dato ficticio, como el alias de la transferencia)
-export const SUCURSAL_RETIRO = "Local PawStore · Av. Belgrano 123, Catamarca (dirección de ejemplo)";
+// Sucursal para los pedidos con retiro en el local (dato fijo del proyecto)
+export const SUCURSAL_RETIRO = "Local PawStore · Av. Belgrano 123, Catamarca";
 
 // A qué estados puede pasar un pedido desde cada estado. "entregado" y "cancelado" son finales.
 export const TRANSICIONES = {
