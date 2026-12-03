@@ -10,7 +10,8 @@
     "dev": "node --watch src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
     "seed:catalogo": "node src/scripts/seedCatalogo.js",
-    "probar": "node src/scripts/probar.js"
+    "probar": "node src/scripts/probar.js",
+    "limpiar:pruebas": "node src/scripts/limpiarPruebas.js"
   },
   "engines": {
     "node": ">=18.18"
